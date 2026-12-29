@@ -1,0 +1,67 @@
+name: Spring Boot CI
+
+on:
+  push:
+    branches: [main]
+
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+
+  build-and-test:
+
+    runs-on: ubuntu-latest
+
+    services:
+
+      postgres:
+        image: postgres:17
+
+        env:
+          POSTGRES_DB: ecommerce_test_db
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: testpassword
+
+        ports:
+          - 5432:5432
+
+        options: >-
+          --health-cmd "pg_isready -U postgres -d ecommerce_test_db"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      DB_PASSWORD: testpassword
+
+    steps:
+
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Generate test JWT secret
+        run: |
+          echo "TEST_JWT_SECRET=$(openssl rand -base64 32)" >> "$GITHUB_ENV"
+
+      - name: Run tests and build application
+        run: mvn -B clean verify
+
+      - name: Upload application JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: product-management-api
+          path: target/*.jar
+
+      - name: Build Docker image
+        run: docker build -t product-management-api:ci .
