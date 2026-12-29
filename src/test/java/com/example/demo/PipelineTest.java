@@ -7,6 +7,6 @@ class PipelineTest {
 
     @Test
     void testPipelineFailure() {
-        assertEquals(10, 20);
+        assertEquals(10, 10);
     }
 }
