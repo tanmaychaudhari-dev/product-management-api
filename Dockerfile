@@ -3,12 +3,13 @@ FROM maven:3.9-eclipse-temurin-21 AS build
 WORKDIR /app
 
 COPY pom.xml .
+COPY settings.xml .
 
-RUN mvn dependency:go-offline -B
+RUN mvn -s settings.xml dependency:go-offline -B
 
 COPY src ./src
 
-RUN mvn clean package -DskipTests
+RUN mvn -s settings.xml clean package -DskipTests -B
 
 FROM eclipse-temurin:21-jre
 
