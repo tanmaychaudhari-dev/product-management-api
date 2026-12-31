@@ -73,6 +73,8 @@ public class SecurityConfig {
 
                         .requestMatchers("/actuator/**").hasRole("ADMIN")
 
+                        .requestMatchers(HttpMethod.GET, "/").permitAll()
+
                         .anyRequest().authenticated()
                 )
 
